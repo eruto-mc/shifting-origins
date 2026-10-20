@@ -26,14 +26,14 @@ Origins（種族）と Origins: Classes（職業）を、**一度きりの選択
 
 | 受け持ち | 中身 |
 | - | - |
-| 能力を配り直す | 職業・種族ごとに、当部の能力を足す／上流の能力を無害な定義で上書きする |
+| 能力を配り直す | 職業・種族ごとに、当部の能力を足す／元の MOD の能力を無害な定義で上書きする |
 | 一括破壊を「少しずつ」にする | 木こりの伐採・鉱夫の鉱脈掘りを、同じ tick に全部ではなく数tickかけて壊す |
 | **選び直しをやめられるようにする** | 珠で開いた選択画面を Esc と × で閉じられる。種族は元に戻り、珠も返る（2026-08-07 追加） |
 | **珠の説明欄を読める文にする** | 「種族を『』にする。」と出ていたのを直す（2026-08-07 追加） |
 | **スケルトンがイヌ獣人から逃げる** | バニラがオオカミへ使っている目標を、同じ数字でスケルトンへ足す（2026-08-24 追加。下記） |
 | **人に乗っているあいだ、相手の名前札を消す** | ピクシーが頭に乗ると名前札が目の前に貼り付くので、**乗っている本人の画面からだけ**消す（2026-08-27 追加。下記） |
 | **`[種族・職業]` を Tab とサイドバーにだけ出す** | 名札・チャット・死亡メッセージには出さない（2026-08-28 追加。下記） |
-| **精気吸収をアンデッドに効かなくする** | 上流が説明に書いているのに実装していなかった除外を足す（2026-08-28 追加。下記） |
+| **精気吸収をアンデッドに効かなくする** | 作者が説明に書いているのに実装していなかった除外を足す（2026-08-28 追加。下記） |
 | **ブレイズボーンが溶岩入りの瓶を飲める** | 水筒の水で痛む種族に、痛まない水源を渡す（2026-08-28 追加。下記） |
 
 ## 人に乗っているあいだ、相手の名前札を消す（2026-08-27）
@@ -130,11 +130,11 @@ ServerPlayerGameModeMixin
 ## 職業の能力を配る（2026-08-04 追加）
 
 **当部の `origins_unlock` datapack で職業の中身を上書きしていたが、実測すると1つも効いていなかった。**
-datapack 自体は有効（`/datapack list enabled` に出る）なのに、職業の powers だけ上流の定義が使われる。
+datapack 自体は有効（`/datapack list enabled` に出る）なのに、職業の powers だけ元の MOD の定義が使われる。
 
 | 職業 | 期待していた中身 | 実際（上書き前） |
 | - | - | - |
-| 鉱夫 | 上流2つ ＋ 鉱脈掘り | 上流2つだけ |
+| 鉱夫 | 元の MOD の2つ ＋ 鉱脈掘り | 元の MOD の2つだけ |
 | 探索者 | 見通す目 ＋ 疾走 | **開始装備** ＋ 疾走 |
 
 ⚠ 探索者の開始装備は当部が 2026-08-02 に**意図的に外したはずのもの**
@@ -158,13 +158,13 @@ datapack 自体は有効（`/datapack list enabled` に出る）なのに、職�
 > 詳しい経緯は作者側の選定記録にある（公開していない）。
 
 - 能力の定義は**この jar の中**（`data/shiftingorigins/powers/`）。datapack に依存しない
-- **上流の定義は書き換えない**（足す／外すだけ）ので、上流が職業の中身を変えても黙って壊れない
+- **元の MOD の定義は書き換えない**（足す／外すだけ）ので、元の MOD が職業の中身を変えても黙って壊れない
 - 配ったことは**ログに出る**（`Dev に shiftingorigins:vein_mine を配った（origins-classes:miner）`）
 - 自分が配ったぶんには印（source）を付けてあるので、職業を変えると自分のぶんだけ外れる
 
-### 上流の power を上書きする（2026-08-04〜）
+### 元の MOD の power を上書きする（2026-08-04〜）
 
-`data/origins/powers/` と `data/origins-classes/powers/` に、**上流と同じ ID**の JSON を置き、
+`data/origins/powers/` と `data/origins-classes/powers/` に、**元の MOD と同じ ID**の JSON を置き、
 **`loading_priority: 100`** を書く。Origins の公式ドキュメントが案内している正規のやり方
 （「Higher numbers mean it's loaded later, which means it will override those with lower
 loading priorities which share the same ID」。既定MODの値は 0）。
@@ -193,7 +193,7 @@ loading priorities which share the same ID」。既定MODの値は 0）。
 ```
 
 `removePower` は呼べており source も正しい（`getSources` で引き直しても同じ値）。
-それでも `power has` は真のまま＝**外した直後に上流が付け直している**。
+それでも `power has` は真のまま＝**外した直後に元の MOD が付け直している**。
 **「外す」という手そのものが成立しない。**
 
 **直す方向（未着手）**: 外すのをやめ、**power の定義を無害な内容で datapack から上書きする**。
@@ -209,7 +209,7 @@ loading priorities which share the same ID」。既定MODの値は 0）。
 
 ## 壊す順番 — 掘った所から繋がりを辿る（幅優先）
 
-上流が返すのは**順序を持たない集合**なので、そのまま壊すとバラバラの順になる。
+元の MOD が返すのは**順序を持たない集合**なので、そのまま壊すとバラバラの順になる。
 **掘った位置から隣り合いを辿った順**（幅優先）に並べ替えてから壊す。
 こうすると**壊す位置は必ず、直前までに壊した所と隣り合っている**＝壊れ方が繋がって進む。
 
@@ -246,7 +246,7 @@ loading priorities which share the same ID」。既定MODの値は 0）。
 **要望**: 珠を使って選択画面を開き、「やっぱり変えない」で閉じたい。
 解禁済みの種族の**能力を詳しく見る**のに選択画面が便利なので、見ただけで珠が消えるのは痛い。
 
-上流は `ChooseOriginScreen.shouldCloseOnEsc()` が **`false` 固定**で、閉じる手段がまったく無い。
+元の MOD は `ChooseOriginScreen.shouldCloseOnEsc()` が **`false` 固定**で、閉じる手段がまったく無い。
 **理由はある**——層を空にしたまま閉じると `hasAllOrigins()` が偽のまま残り、
 `SelectionInvulnerabilityMixin` が全ダメージを無効にする＝**無敵で詰む**。
 だから「Esc を通す」だけでは悪化する。
@@ -255,7 +255,7 @@ loading priorities which share the same ID」。既定MODの値は 0）。
 
 ```text
 珠を使う ─ Mixin(HEAD)  ─→ OriginChangeCancel.remember()   いまの種族一覧と珠を控える
-           上流の処理    ─→ 層を空にして選択画面を開かせる
+           元の MOD の処理    ─→ 層を空にして選択画面を開かせる
          ─ Mixin(RETURN) → OriginChangeCancel.announce()   クライアントへ「やめられる」と伝える
 
 Esc ─→ shouldCloseOnEsc()==true ┐
@@ -316,7 +316,7 @@ Esc ─→ shouldCloseOnEsc()==true ┐
 
 ## 珠の説明欄が「」になっていたのを直す（2026-08-07）
 
-上流の `OrbOfOriginItem.appendHoverText` は、珠が指す種族が `Origin.EMPTY` と
+元の MOD の `OrbOfOriginItem.appendHoverText` は、珠が指す種族が `Origin.EMPTY` と
 **同一オブジェクトなら**「新しい〜を選び直せる」、違えば「〜を『(名前)』にする」と出す。
 
 当部の珠は NBT に `Origin:"origins:empty"` を持つ。これはレジストリから引いた**別のオブジェクト**なので
@@ -331,11 +331,11 @@ Esc ─→ shouldCloseOnEsc()==true ┐
 
 | キー | 既定 | 内容 |
 | - | - | - |
-| `intervalTicks` | **1** | 何tickごとに壊すか。**0 なら上流どおり同じ tick で全部**。1＝毎秒20個 |
+| `intervalTicks` | **1** | 何tickごとに壊すか。**0 なら元の MOD どおり同じ tick で全部**。1＝毎秒20個 |
 | `blocksPerBatch` | 1 | 1回に何個 |
 | `maxTotalTicks` | 100 | 全体がこれを超えそうなら**1回あたりの個数を自動で増やす**（小さい鉱脈はゆっくり、巨木は待たされない） |
 | `maxDistanceFromPlayer` | 48 | 掘っている間に離れたら、その先へ進まない |
-| `oreVeinMaxBlocks` | 160 | **このMODが足した鉱脈掘りの上限**。木こり（上流）は255固定で、こちらの影響を受けない |
+| `oreVeinMaxBlocks` | 160 | **このMODが足した鉱脈掘りの上限**。木こり（元の MOD）は255固定で、こちらの影響を受けない |
 
 ## ビルドと配置
 
@@ -440,7 +440,7 @@ MOD が入っていない世界・MOD を止めた世界では、古い見え方
 
 ## 精気吸収がアンデッドから吸えていた（2026-08-28）
 
-上流（Medieval Origins Revival）の説明はこう書いている:
+元の MOD（Medieval Origins Revival）の説明はこう書いている:
 
 > "This affects all creatures for better or worse, **except summoned dead**."
 
@@ -457,8 +457,8 @@ MOD が入っていない世界・MOD を止めた世界では、古い見え方
 ### なぜ datapack でやらないか
 
 ⚠ 条件そのものは data 側にも在る（`apoli:entity_group`）。ただし当てるには
-**上流の power を丸ごとコピーして置き直す**ことになり、7,538バイトを当部が抱えて
-上流の変更に追随できなくなる。当部の方針は「**上流の定義は書き換えない（足す／外すだけ）**」。
+**元の MOD の power を丸ごとコピーして置き直す**ことになり、7,538バイトを当部が抱えて
+元の MOD の変更に追随できなくなる。当部の方針は「**元の MOD の定義は書き換えない（足す／外すだけ）**」。
 
 ### やり方
 
@@ -468,7 +468,7 @@ MOD が入っていない世界・MOD を止めた世界では、古い見え方
 ⚠ **召喚した分だけでなくアンデッド全体**（2026-08-28・あなたの判断）。
 死んでいるものから生命力は吸えない、という筋のほう。
 
-⚠ **回復も一緒に止まる見込み**——上流は「吸収ダメージが通ったか」を見てから回復させる
+⚠ **回復も一緒に止まる見込み**——元の MOD は「吸収ダメージが通ったか」を見てから回復させる
 （`if_else_list` の中で `medievalorigins:spell_damage` を判定）ので、ダメージが入らなければ
 回復の枝へ進まない。⚠ **これは bytecode の読みで、実測ではない。**
 
@@ -496,7 +496,7 @@ Tough As Nails の飲み物はアイテムタグで決まる（`toughasnails:thi
 
 ### 回復量
 
-⚠ **上流の「浄水の瓶」と同じ**（タグを読んで採った・自分で決めた数字ではない）:
+⚠ **元の MOD の「浄水の瓶」と同じ**（タグを読んで採った・自分で決めた数字ではない）:
 
 | | 値 | 出どころ |
 | - | - | - |
@@ -507,7 +507,7 @@ Tough As Nails の飲み物はアイテムタグで決まる（`toughasnails:thi
 
 ⚠ **Tough As Nails を必須依存にした**（実行時に `toughasnails.api.thirst` を触るので、
 無い環境では右クリックした瞬間に落ちる）。`libs/toughasnails.jar` は
-`dev/instance/mods` の実物のコピー——⚠ **maven にしない**。渇きの値を上流の瓶に合わせているので、
+`dev/instance/mods` の実物のコピー——⚠ **maven にしない**。渇きの値を元の MOD の瓶に合わせているので、
 版がずれると数字の根拠が消える。
 
 置き場: [`LavaBottleDrink`](src/main/java/net/erutobusiness/shiftingorigins/LavaBottleDrink.java)。

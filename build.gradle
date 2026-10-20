@@ -74,19 +74,19 @@ dependencies {
     //    Block#getDrops を直接呼ぶ右クリック収穫では**一度も発動しなかった**ため。
     compileOnly "curse.maven:harvest-with-ease-602171:5968744"
     // ⚠ **maven にしない。** これは**当部パッチ版**（origins-forge-…-eruto1）で、
-    //    上流を指すと**実際に動くものと違う API でコンパイル**することになる。
+    //    配布元の jar を指すと**実際に動くものと違う API でコンパイル**することになる。
     //    当部パッチ版のソースは eruto-mc/... には無く、instance/mods の実物が正。
     compileOnly files('libs/origins.jar')
     // ⚠ Calio。`Badge` が `DataObject<Badge>` を継承しているので、
     //   `AutoBadgeStrip` が `Badge` を触るだけで親の型が要る（無いと
     //   「DataObject にアクセスできません」でコンパイルが落ちる）。
-    // ⚠ **上流の maven を指さない。** 実際に動くのは当部パッチ版 origins が
+    // ⚠ **配布元の maven を指さない。** 実際に動くのは当部パッチ版 origins が
     //   同梱している版なので、⚠ **その jar の中（META-INF/jarjar）から取り出したもの**を置く。
     compileOnly files('libs/calio.jar')
     // ⚠ Tough As Nails（渇きの API）。⚠ **maven にしない。**
     //   `cold_storage` は Modrinth の `tough-as-nails` を指しているが、
     //   ⚠ **こちらは instance/mods に在る実物と同じ版でコンパイルしたい**
-    //   （渇きの値を上流の「浄水の瓶」に合わせているので、版がずれると数字の根拠が消える）。
+    //   （渇きの値を元の MOD の「浄水の瓶」に合わせているので、版がずれると数字の根拠が消える）。
     //   コピーした元: dev/instance/mods/ToughAsNails-forge-1.20.1-9.2.0.171.jar
     compileOnly files('libs/toughasnails.jar')
 }

@@ -27,7 +27,7 @@ public final class ShiftingOrigins {
   /**
    * 鉱脈用の一括破壊 power。Origins Classes の `MultiMinePower` を**そのまま使い、
    * 探索だけ差し替える**（`apply` は `instanceof MultiMinePower` で工場を拾うので、
-   * こちらの工場も同じ経路で動く）。木こりは上流のまま触らない。
+   * こちらの工場も同じ経路で動く）。木こりは元の MOD のまま触らない。
    */
   public static final net.minecraftforge.registries.DeferredRegister<
       io.github.edwinmindcraft.apoli.api.power.factory.PowerFactory<?>> POWER_FACTORIES =
@@ -77,7 +77,7 @@ public final class ShiftingOrigins {
     // ⚠ `[種族・職業]` を Tab とサイドバーにだけ出す。名札・チャット・死亡メッセージには出さない。
     //   ⚠ 止め方は config の nameLabels.enabled（datapack 側が数秒で元へ戻る）。理由は NameLabels。
     net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(NameLabels.class);
-    // ⚠ 精気吸収がアンデッドから吸えていた（上流の説明は「効かない」と書いているのに実装が無い）
+    // ⚠ 精気吸収がアンデッドから吸えていた（作者の置き場の説明は「効かない」と書いているのに実装が無い）
     net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(SiphonGuard.class);
     // ⚠ 溶岩入りの瓶（ブレイズボーンの水）は **Mixin 側**で拾う（`mixin/ItemMixin`）。
     //   ⚠ イベントで拾うと**啜るモーションが出ない**ので、ここには登録しない。
