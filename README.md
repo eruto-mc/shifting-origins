@@ -1,3 +1,5 @@
+> **Archived**: 保守を終了し、[eruto-mc/eruto-origins](https://github.com/eruto-mc/eruto-origins) へ統合しました。
+
 > ## ⚠⚠⚠ 2026-09-01: このリポジトリではもう作らない
 >
 > **ソースは `eruto-mc/eruto-origins/origins/src/main/java/net/erutobusiness/shiftingorigins/` へ移した。**
